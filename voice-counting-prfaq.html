@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRFAQ · Voice-Driven Inventory Counting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F0E6;
+    --paper-shadow: #E5DFD2;
+    --paper-pale: #EDE7D8;
+    --ink: #1A1814;
+    --ink-soft: #3A352E;
+    --mid: #6B6357;
+    --mid-soft: #9A9285;
+    --rule: #C9C1B0;
+    --accent: #C84B26;
+    --accent-soft: #E68061;
+    --forest: #2A4733;
+    --highlight: #F1E4CF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Geist', -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: "ss01", "ss02", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 60px 60px 100px;
+    background: var(--paper);
+    position: relative;
+  }
+
+  /* Wire service header */
+  .wire-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-bottom: 16px;
+    margin-bottom: 32px;
+    border-bottom: 3px double var(--ink);
+  }
+
+  .wire-mark {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+    font-weight: 500;
+    font-size: 32px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .wire-mark .ss {
+    color: var(--accent);
+    font-style: italic;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+  }
+
+  .wire-tagline {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--mid);
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* Release banner */
+  .release-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--ink);
+    color: var(--paper);
+    margin-bottom: 40px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+  .release-banner .marker {
+    color: var(--accent-soft);
+  }
+
+  /* Document type label */
+  .doctype {
+    text-align: center;
+    margin-bottom: 24px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    color: var(--mid);
+  }
+
+  .doctype::before,
+  .doctype::after {
+    content: "";
+    display: inline-block;
+    width: 32px;
+    height: 1px;
+    background: var(--rule);
+    vertical-align: middle;
+    margin: 0 16px;
+  }
+
+  /* Press release headline */
+  .pr-headline {
+    text-align: center;
+    margin: 40px 0;
+  }
+
+  h1.pr-title {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 144, "SOFT" 30, "WONK" 1;
+    font-weight: 500;
+    font-size: clamp(36px, 5.5vw, 56px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 20px;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  h1.pr-title em {
+    font-style: italic;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+    color: var(--accent);
+  }
+
+  .pr-subhead {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 24;
+    font-weight: 300;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  /* Dateline */
+  .dateline {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+    margin: 48px 0 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .dateline .loc {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* PR body */
+  .pr-body {
+    margin-bottom: 60px;
+  }
+
+  .pr-body p {
+    font-family: 'Geist', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+  }
+
+  .pr-body p:first-of-type {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 20;
+    font-weight: 350;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+
+  .pr-body p:first-of-type::first-letter {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+    font-weight: 400;
+    font-size: 64px;
+    float: left;
+    line-height: 0.85;
+    margin: 4px 12px 0 0;
+    color: var(--accent);
+  }
+
+  .pr-body strong { color: var(--ink); font-weight: 600; }
+  .pr-body em { font-style: italic; }
+
+  /* Quote block */
+  .quote-block {
+    margin: 40px 0;
+    padding: 32px 36px;
+    background: var(--paper-pale);
+    border-left: 3px solid var(--accent);
+  }
+
+  .quote-block.alt {
+    background: transparent;
+    border-left: 1px solid var(--rule);
+    padding-left: 32px;
+  }
+
+  .quote-block p {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 24, "SOFT" 50;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.45;
+    color: var(--ink);
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+
+  .quote-block p::before {
+    content: "\201C";
+    color: var(--accent);
+    font-size: 32px;
+    line-height: 0;
+    vertical-align: -12px;
+    margin-right: 4px;
+  }
+
+  .quote-block p::after {
+    content: "\201D";
+    color: var(--accent);
+    font-size: 32px;
+    line-height: 0;
+    vertical-align: -12px;
+    margin-left: 2px;
+  }
+
+  .quote-block cite {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+    font-style: normal;
+    display: block;
+  }
+
+  .quote-block cite .name {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* Section divider */
+  .section-rule {
+    margin: 80px 0 48px;
+    text-align: center;
+    position: relative;
+  }
+
+  .section-rule::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .section-rule span {
+    position: relative;
+    background: var(--paper);
+    padding: 0 24px;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 24px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+  }
+
+  /* FAQ */
+  .faq-section {
+    margin-bottom: 60px;
+  }
+
+  .faq-eyebrow {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .faq-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .faq-section h2 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 72, "SOFT" 30;
+    font-weight: 400;
+    font-size: 36px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .faq-section h2 em {
+    font-style: italic;
+    font-variation-settings: "opsz" 72, "SOFT" 100, "WONK" 1;
+    color: var(--accent);
+  }
+
+  .faq-intro {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--mid);
+    margin-bottom: 40px;
+    max-width: 580px;
+  }
+
+  .qa {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .qa:first-of-type {
+    border-top: 1px solid var(--ink);
+  }
+
+  .qa .q-number {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .qa h3 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 36, "SOFT" 30;
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .qa p {
+    font-family: 'Geist', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+
+  .qa p:last-child {
+    margin-bottom: 0;
+  }
+
+  .qa strong { color: var(--ink); font-weight: 600; }
+
+  .qa ul {
+    margin: 12px 0 12px 24px;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+
+  .qa ul li {
+    margin-bottom: 6px;
+    padding-left: 8px;
+    line-height: 1.55;
+  }
+
+  .qa ul li::marker {
+    color: var(--accent);
+  }
+
+  /* Internal vs External FAQ visual differentiation */
+  .faq-internal {
+    background: var(--paper-pale);
+    padding: 48px 40px;
+    margin: 0 -40px 60px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .faq-internal .faq-eyebrow {
+    color: var(--forest);
+  }
+
+  .faq-internal .faq-eyebrow::before {
+    background: var(--forest);
+  }
+
+  .faq-internal .qa .q-number {
+    color: var(--forest);
+  }
+
+  .faq-internal .qa ul li::marker {
+    color: var(--forest);
+  }
+
+  /* Footer */
+  .doc-footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+    text-align: center;
+  }
+
+  .footer-line {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+    margin-bottom: 8px;
+  }
+
+  .footer-ornament {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--mid-soft);
+    letter-spacing: 0.5em;
+    margin: 16px 0;
+  }
+
+  /* Print / reMarkable */
+  @media print {
+    body { background: white; }
+    .page { padding: 40px; }
+    .qa { page-break-inside: avoid; }
+    .faq-internal { background: transparent; }
+  }
+
+  @media (max-width: 700px) {
+    .page { padding: 32px 24px 60px; }
+    h1.pr-title { font-size: 32px; }
+    .faq-section h2 { font-size: 28px; }
+    .faq-internal { margin: 0 -24px 60px; padding: 40px 24px; }
+    .pr-body p:first-of-type::first-letter { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Wire service header -->
+  <div class="wire-header">
+    <div class="wire-mark">Synergy<span class="ss">Suite</span></div>
+    <div class="wire-tagline">
+      Internal Working Document<br>
+      PR/FAQ · v0.1
+    </div>
+  </div>
+
+  <div class="release-banner">
+    <span>For Immediate Release</span>
+    <span class="marker">— Working Backwards Draft —</span>
+  </div>
+
+  <div class="doctype">Press Release</div>
+
+  <!-- PR Headline -->
+  <div class="pr-headline">
+    <h1 class="pr-title">SynergySuite Launches <em>Voice Counting</em>: Inventory Counts Without Typing</h1>
+    <p class="pr-subhead">A first-in-category voice-driven count module for restaurant operators — built for walk-ins, cold hands, and the way counts actually happen.</p>
+  </div>
+
+  <div class="dateline">
+    <span class="loc">Sandy, Utah</span> · Q4 2026 · Inventory Module Release
+  </div>
+
+  <div class="pr-body">
+    <p>SynergySuite today announced the general availability of Voice Counting, a new feature in its Inventory module that lets restaurant staff complete physical inventory counts by speaking instead of typing. Users walk the shelf, speak counts aloud as they go, and the SynergySuite mobile app captures, structures, and validates the data against the customer's own SKU catalogue and count history. Voice Counting is included in the existing Inventory subscription at no additional cost.</p>
+
+    <p>Inventory counts in multi-unit restaurants are slow, error-prone, and consistently disliked. They happen in cold walk-ins and cramped dry stores where typing on a phone is the wrong tool for the job. Most operators report counts taking longer than scheduled, with re-keying errors quietly degrading the food-cost data their margin reports depend on. Voice Counting eliminates the typing step entirely. Staff count out loud — the way they often do already when working in pairs — and the app does the rest.</p>
+
+    <p>The feature uses the customer's own SKU catalogue to prime its speech recognition, which means brand names and pack sizes are recognised reliably from day one without per-customer model training. SynergySuite's plausibility engine cross-references each captured count against historical variance for that SKU at that location, flagging implausible numbers before they're committed. At the end of each storage location, users see a structured review screen surfacing the items the system was unsure about, the SKUs that were skipped, and the outliers worth re-counting. Nothing reaches the system of record without the user's confirmation.</p>
+
+    <p><strong>"Counting inventory is one of the most-disliked tasks in a restaurant, and most of the dislike is the typing, not the counting,"</strong> said the Voice Counting product team. <strong>"We didn't try to replace the human count. We replaced the part of the workflow that everyone hates and nobody's role description is built around."</strong></p>
+
+    <div class="quote-block">
+      <p>We've cut our weekly count time roughly in half across our locations. The bigger thing is that our food cost variance dropped — the system catches the counts that don't make sense before they end up in the GL. That used to be a month-end problem.</p>
+      <cite><span class="name">Operations Director</span> · 47-unit Midwest restaurant group · Voice Counting early-access customer</cite>
+    </div>
+
+    <p>Voice Counting works on existing iOS and Android devices with no new hardware. It operates with intermittent connectivity, buffering audio on-device and syncing when the connection returns — designed for walk-ins and back-of-house spaces where wifi and cellular reach is unreliable. Customers can opt in per-location or per-user, and existing manual count entry remains available for any user who prefers it.</p>
+
+    <p>SynergySuite is intentionally not pursuing camera-based counting. <strong>"We looked carefully at vision counting and concluded the technology isn't yet at the accuracy required to write through to a financial system of record,"</strong> said the team. <strong>"The recent industry experience with vision deployments has reinforced that view. Voice is the right tool for this problem today — mature, environment-tolerant, and aligned with how counting actually works on the floor."</strong></p>
+
+    <div class="quote-block alt">
+      <p>The honest test of an inventory feature isn't whether it works in the demo. It's whether the count taker on a Tuesday morning in a 4°C walk-in trusts the number on the screen. Voice clears that bar in a way vision currently doesn't.</p>
+      <cite><span class="name">Niall</span> · CTO, SynergySuite</cite>
+    </div>
+
+    <p>Voice Counting is available now to all SynergySuite Inventory subscribers across North America, the UK, and Ireland. Customers can enable the feature in the SynergySuite admin console or through their account team. Pilot customers helped shape the design over a six-month early-access program.</p>
+  </div>
+
+  <!-- Section divider -->
+  <div class="section-rule"><span>§</span></div>
+
+  <!-- EXTERNAL FAQ -->
+  <div class="faq-section">
+    <div class="faq-eyebrow">External FAQ</div>
+    <h2>Questions <em>customers</em> will ask</h2>
+    <p class="faq-intro">Anticipated questions from operators, IT decision-makers, and end users during sales conversations and pilot onboarding.</p>
+
+    <div class="qa">
+      <div class="q-number">Q.01</div>
+      <h3>How does it actually work in the walk-in?</h3>
+      <p>Your team opens the count on the SynergySuite app, hits start, and walks the shelf saying counts aloud — "twelve cases of tomatoes, half a bag of flour, three jugs of milk." The app captures each utterance, matches it to the right line on your count sheet, and fills in the value. You see the counts appear on screen as you go. If you're counting out of order, just say the SKU name first.</p>
+      <p>At the end of each storage location, you'll see a review screen showing anything the system wasn't sure about. Confirm, correct, or skip — same screen you'd use today to fix typos. Nothing commits to your inventory until you approve.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">Q.02</div>
+      <h3>Do we need new hardware? Headsets? Tablets?</h3>
+      <p>No. Voice Counting runs on the same phones and tablets your team uses for SynergySuite today. Any standard headset works if your team prefers hands-free, and we recommend headsets for sites where hygiene policies restrict handheld devices in prep areas — but it's not required.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">Q.03</div>
+      <h3>How does it handle accents, noise, and SKUs with unusual names?</h3>
+      <p>The recognition engine is primed with your specific SKU catalogue at the start of each count, so the system already knows what your products are called before you say anything. We've tested across US, UK, Irish, and continental European accents through our early-access program.</p>
+      <p>For noisy environments, the app uses voice activity detection to ignore background sounds and only capture intentional speech. If background noise is overwhelming the system, you'll see a warning and can switch to push-to-talk mode.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">Q.04</div>
+      <h3>What happens when it gets a count wrong?</h3>
+      <p>Two safety nets. First, the live capture flags anything implausible — if you say "twelve cases" of an item that usually has two, the app asks you to confirm before moving on. Second, the end-of-location review screen surfaces any low-confidence captures, skipped items, and large variances against your historical counts. You review and adjust before committing.</p>
+      <p>Voice Counting is designed so that the human always confirms before data reaches your system of record. The voice layer makes capture faster — it doesn't replace your team's judgement.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">Q.05</div>
+      <h3>Does it work without internet? Our walk-in has no signal.</h3>
+      <p>Yes. The app buffers audio locally during the count and syncs when connectivity returns. You can complete a full count in a dead zone and only need a connection to commit the results at the end. The user sees a clear "syncing" indicator — there's never a hard failure mid-count.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">Q.06</div>
+      <h3>How is this different from camera-based or AI counting tools we've seen?</h3>
+      <p>Camera-based tools try to replace the human count itself by identifying and counting items from photos or video. That approach has struggled in real restaurant environments — sealed cases, weight-based items, partial containers, cold walk-ins, and the routine variation of a working kitchen all degrade accuracy below the level operators can trust.</p>
+      <p>Voice Counting keeps the human in the loop and replaces only the data-entry step. Your team is still counting; we're just removing the typing. That's a fundamentally smaller technical problem and a fundamentally safer integration with your financial reporting.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">Q.07</div>
+      <h3>Is the audio stored? What about staff privacy?</h3>
+      <p>Audio is captured only during active counts — when a user has pressed start — and is retained only as long as needed for transcription and audit, with configurable retention periods per customer. Transcripts are treated as standard inventory event data under the same controls that cover your existing count history. Voice Counting is covered by our SOC 2 Type 2 certification.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">Q.08</div>
+      <h3>What does it cost?</h3>
+      <p>Voice Counting is included with the SynergySuite Inventory module at no additional cost to subscribers. There is no per-count, per-user, or per-location surcharge.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">Q.09</div>
+      <h3>Can our team still type counts the way they do today?</h3>
+      <p>Yes. Voice Counting is an additional input mode, not a replacement. Manual entry remains available on every screen. Users can switch between voice and typing within the same count if they want — for example, voice for shelves and typing for items that need a more careful look.</p>
+    </div>
+  </div>
+
+  <!-- INTERNAL FAQ -->
+  <div class="faq-internal">
+    <div class="faq-eyebrow">Internal FAQ</div>
+    <h2>Questions <em>the board</em> will ask</h2>
+    <p class="faq-intro">Anticipated questions from executives, investors, and engineering leadership during proposal review. Honest answers, including the awkward ones.</p>
+
+    <div class="qa">
+      <div class="q-number">I.01</div>
+      <h3>Why voice and not vision? Investors keep asking about vision.</h3>
+      <p>Vision counting has been tried at scale and just publicly failed at scale. NomadGo's deployment in 11,000+ Starbucks stores was retired in May 2026, nine months after rollout, due to sustained accuracy problems in production. Starbucks is approximately the best-case environment for restaurant CV — uniform stores, controlled lighting, unlimited deployment budget — and the leading vendor in the category still couldn't sustain worker trust.</p>
+      <p>Voice solves a smaller, more tractable problem: replacing the data-entry step in a count workflow rather than replacing the count itself. The accuracy bar is lower, the failure modes are recoverable on-screen, and the integration risk to our system of record is minimal. It is the considered, evidence-led alternative — not a refusal to engage with AI.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">I.02</div>
+      <h3>What's the build cost?</h3>
+      <p>Estimated 20–28 engineering weeks across four phases, funded from existing inventory module capacity. Roughly 2 backend engineers and 1 mobile engineer at peak. No new infrastructure, no third-party licensing, no net new headcount required given the profitability mandate.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">I.03</div>
+      <h3>What's the AWS run cost per count?</h3>
+      <p>Pennies. Amazon Transcribe Streaming, Bedrock (Claude Haiku for most calls, Sonnet selectively), and Polly are all consumption-priced. At reasonable customer volumes the per-count cost is an immaterial line item relative to the per-seat revenue of the inventory module. Detailed unit economics will be locked during Phase 1 pilot.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">I.04</div>
+      <h3>Is this defensible? Couldn't a third party build the same thing?</h3>
+      <p>The speech-to-text layer is commodity. The defensibility comes from what we layer on top: the SKU-catalogue-primed vocabulary, the plausibility checking against historical variance, the SKU disambiguation logic, the end-of-location review structured against the count sheet. None of that is possible without access to our customers' inventory data — which a standalone voice tool does not have.</p>
+      <p>A competing product would have to either build a full inventory platform or partner with us. The moat is the integration depth, not the ASR.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">I.05</div>
+      <h3>What if customers — or our investors — still ask for vision?</h3>
+      <p>We can offer a "count assist" lightweight vision feature as a Phase 5 add-on: photograph the shelf, AI pre-fills suggested counts, user confirms on the existing entry screen. That posture lets us claim the AI-in-counting story without taking on a third-party accuracy dependency in our system of record. We are not opposed to vision; we are opposed to the deep-integration architecture that has failed in market.</p>
+      <p>For partnership conversations with portfolio companies pitching vision hardware, the right posture is stage-gated: they prove the technology in their own pilot before we commit engineering capacity to integration. The burden of proof sits with the party that should be carrying it.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">I.06</div>
+      <h3>What are the biggest risks?</h3>
+      <p>Three honest ones:</p>
+      <ul>
+        <li><strong>Accent accuracy across our customer mix.</strong> US, UK, Irish, and continental European staff all use SynergySuite. Vendor ASR benchmarks are typically biased toward American English. Mitigation: validate across actual customer demographics in Phase 1; fall back to self-hosted Whisper if needed.</li>
+        <li><strong>Background noise in active kitchens.</strong> Voice activity detection performance degrades in noisy environments. Mitigation: two-week recording spike in real walk-ins before architecture commit; headset support and push-to-talk fallback.</li>
+        <li><strong>Customer behaviour change resistance.</strong> Some count-takers will prefer typing regardless. Mitigation: voice is additive, not replacement. Manual entry remains. We measure adoption and iterate on UX.</li>
+      </ul>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">I.07</div>
+      <h3>Why is this a SynergySuite project specifically, not a partnership?</h3>
+      <p>Because the feature only works well with deep access to inventory data — count sheets, SKU catalogues, historical variance, unit definitions. That data lives in SynergySuite. Any partner would either be a thin ASR layer (commodity, no moat) or would need access to our customer data (significant security, contractual, and competitive exposure for us). The right shape is to build the integration ourselves and use AWS managed services for the commodity layers.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">I.08</div>
+      <h3>What does success look like in 12 months?</h3>
+      <p>Concrete targets for go/no-go on full rollout:</p>
+      <ul>
+        <li>≥30% reduction in median count time per location, measured against the same customer's pre-Voice baseline</li>
+        <li>≥99% line-item accuracy after end-of-location review</li>
+        <li>≥80% pilot user preference vs. manual entry, measured after 4 weeks of regular use</li>
+        <li>Zero customer-attributable inventory data integrity incidents from the voice layer</li>
+        <li>3+ customer chains on commercial Voice Counting subscriptions</li>
+      </ul>
+      <p>Failure on any criterion stops the rollout for re-design rather than acceptance with reservations. We learned that lesson from the Starbucks/NomadGo timeline.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">I.09</div>
+      <h3>What's the press / market positioning if a competitor ships vision counting first?</h3>
+      <p>We don't change course. The Starbucks/NomadGo retirement is a recent and well-publicised data point. If a competitor ships vision counting against the post-Starbucks evidence, the market response from operators is likely to be cautious — particularly mid-market multi-unit operators who watched the Starbucks story play out. Our positioning is the considered alternative, grounded in operational realism, with the option to add vision-assist features later if the underlying accuracy improves.</p>
+    </div>
+
+    <div class="qa">
+      <div class="q-number">I.10</div>
+      <h3>What does this signal about how SynergySuite engineering is evolving?</h3>
+      <p>It signals that we ship AI features where the underlying technology is mature enough to clear our customers' trust bar — not where the AI press cycle is loudest. It also signals that we use our position as system of record as a defensive asset: features that depend on our domain data are features competitors and partners can't easily replicate. Both of those are postures we want to be known for.</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="doc-footer">
+    <div class="footer-line">SynergySuite · Internal Working Document</div>
+    <div class="footer-ornament">§ § §</div>
+    <div class="footer-line">PR/FAQ v0.1 · May 2026 · Draft for Review</div>
+  </div>
+
+</div>
+
+</body>
+</html>

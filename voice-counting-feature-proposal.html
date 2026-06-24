@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Proposal · Voice-Driven Inventory Counting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F0E6;
+    --paper-shadow: #E5DFD2;
+    --paper-pale: #EDE7D8;
+    --ink: #1A1814;
+    --ink-soft: #3A352E;
+    --mid: #6B6357;
+    --mid-soft: #9A9285;
+    --rule: #C9C1B0;
+    --accent: #C84B26;
+    --accent-soft: #E68061;
+    --forest: #2A4733;
+    --highlight: #F1E4CF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Geist', -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    font-feature-settings: "ss01", "ss02", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 80px 60px 100px;
+    background: var(--paper);
+    position: relative;
+  }
+
+  /* Title page */
+  .titlepage {
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 60px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 80px;
+  }
+
+  .doc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--mid);
+  }
+
+  .doc-meta .label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .doc-meta .label-key {
+    color: var(--mid-soft);
+    font-size: 10px;
+  }
+
+  .doc-meta .label-val {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .title-block {
+    margin: 120px 0 80px;
+  }
+
+  .eyebrow {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1.title {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 1;
+    font-weight: 350;
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+
+  h1.title em {
+    font-style: italic;
+    font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 24;
+    font-weight: 300;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+    max-width: 580px;
+    font-style: italic;
+  }
+
+  .titlepage-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .footer-item {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--mid);
+  }
+
+  .footer-item .key {
+    color: var(--mid-soft);
+    display: block;
+    margin-bottom: 6px;
+    font-size: 10px;
+  }
+
+  .footer-item .val {
+    color: var(--ink);
+    font-size: 13px;
+    font-family: 'Geist', sans-serif;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+
+  /* Section structure */
+  section {
+    margin-bottom: 72px;
+    scroll-margin-top: 40px;
+  }
+
+  .section-number {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 72, "SOFT" 30;
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 32px;
+    max-width: 640px;
+  }
+
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 36;
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1.25;
+    color: var(--ink);
+    margin: 40px 0 16px;
+  }
+
+  h4 {
+    font-family: 'Geist', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin: 32px 0 12px;
+  }
+
+  p {
+    font-family: 'Geist', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+
+  p.lead {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 20;
+    font-weight: 350;
+    font-size: 21px;
+    line-height: 1.45;
+    color: var(--ink);
+    margin-bottom: 32px;
+    letter-spacing: -0.005em;
+  }
+
+  p.lead::first-line {
+    font-variation-settings: "opsz" 20, "SOFT" 50;
+  }
+
+  strong { color: var(--ink); font-weight: 600; }
+  em { font-style: italic; }
+
+  /* Pull quote / aside */
+  .pullquote {
+    margin: 48px 0;
+    padding: 32px 40px;
+    background: var(--paper-pale);
+    border-left: 3px solid var(--accent);
+    position: relative;
+  }
+
+  .pullquote p {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 24, "SOFT" 50;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.45;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .pullquote cite {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--mid);
+    font-style: normal;
+  }
+
+  /* Two column comparison */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin: 32px 0;
+  }
+
+  .compare-col {
+    padding: 24px;
+    background: var(--paper-pale);
+    border: 1px solid var(--rule);
+  }
+
+  .compare-col.against {
+    background: transparent;
+    border-color: var(--rule);
+  }
+
+  .compare-col.against .compare-label {
+    color: var(--mid);
+  }
+
+  .compare-col.for {
+    background: var(--paper-pale);
+    border-color: var(--accent-soft);
+  }
+
+  .compare-col.for .compare-label {
+    color: var(--accent);
+  }
+
+  .compare-label {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 12px;
+  }
+
+  .compare-col h5 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 24;
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  .compare-col p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  /* Lists */
+  ul, ol {
+    margin: 16px 0 24px 24px;
+    color: var(--ink-soft);
+  }
+
+  ul li, ol li {
+    margin-bottom: 10px;
+    line-height: 1.6;
+    padding-left: 8px;
+  }
+
+  ul li::marker {
+    color: var(--accent);
+  }
+
+  ol li::marker {
+    font-family: 'Geist Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Architecture diagram */
+  .arch {
+    margin: 32px 0;
+    padding: 32px;
+    background: var(--paper-pale);
+    border: 1px solid var(--rule);
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+
+  .arch .arch-title {
+    font-family: 'Geist', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mid);
+    margin-bottom: 16px;
+  }
+
+  .arch-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .arch-node {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 12px 14px;
+    border-radius: 2px;
+  }
+
+  .arch-node .service {
+    color: var(--accent);
+    font-weight: 500;
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+
+  .arch-node .role {
+    color: var(--ink);
+    font-family: 'Geist', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .arch-node .desc {
+    color: var(--mid);
+    font-family: 'Geist', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* Phases */
+  .phase {
+    display: grid;
+    grid-template-columns: 60px 1fr 120px;
+    gap: 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: flex-start;
+  }
+
+  .phase:last-child {
+    border-bottom: none;
+  }
+
+  .phase-num {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 72, "SOFT" 100, "WONK" 1;
+    font-weight: 300;
+    font-style: italic;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .phase-body h4 {
+    margin: 0 0 8px;
+    color: var(--ink);
+    font-size: 15px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 18px;
+  }
+
+  .phase-body p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .phase-duration {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--mid);
+    text-align: right;
+  }
+
+  /* Risk table */
+  .risk-table {
+    margin: 24px 0;
+  }
+
+  .risk-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 80px;
+    gap: 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: flex-start;
+  }
+
+  .risk-row:first-child {
+    border-top: 1px solid var(--ink);
+    padding-top: 16px;
+  }
+
+  .risk-head {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--mid);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+    margin-top: 0;
+  }
+
+  .risk-row h5 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .risk-row p {
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .risk-level {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-align: right;
+  }
+
+  .risk-level.high { color: var(--accent); }
+  .risk-level.med { color: var(--forest); }
+  .risk-level.low { color: var(--mid); }
+
+  /* Key stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin: 40px 0;
+    padding: 32px 0;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stat .stat-num {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 96, "SOFT" 30, "WONK" 1;
+    font-weight: 400;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .stat .stat-label {
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--mid);
+    line-height: 1.4;
+  }
+
+  /* Section divider */
+  .divider {
+    text-align: center;
+    margin: 80px 0;
+    color: var(--mid-soft);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 24px;
+    letter-spacing: 0.5em;
+  }
+
+  /* Decision block */
+  .decision {
+    margin: 48px 0;
+    padding: 40px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .decision .eyebrow {
+    color: var(--accent-soft);
+  }
+
+  .decision .eyebrow::before {
+    background: var(--accent-soft);
+  }
+
+  .decision h3 {
+    color: var(--paper);
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 28px;
+    margin: 0 0 24px;
+  }
+
+  .decision p {
+    color: var(--paper-shadow);
+    font-size: 15px;
+  }
+
+  .decision ul li::marker {
+    color: var(--accent-soft);
+  }
+
+  .decision ul {
+    color: var(--paper-shadow);
+  }
+
+  /* Footer */
+  .doc-footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--mid);
+  }
+
+  /* TOC */
+  .toc {
+    margin: 60px 0;
+    padding: 32px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .toc-label {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+    margin-bottom: 20px;
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: toc-counter;
+  }
+
+  .toc ol li {
+    counter-increment: toc-counter;
+    padding: 10px 0;
+    border-bottom: 1px dotted var(--rule);
+    display: flex;
+    align-items: baseline;
+    padding-left: 0;
+  }
+
+  .toc ol li::marker {
+    content: none;
+  }
+
+  .toc ol li::before {
+    content: "0" counter(toc-counter);
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-right: 16px;
+    letter-spacing: 0.1em;
+  }
+
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 18px;
+    flex: 1;
+    transition: color 0.2s;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+  }
+
+  /* Print / reMarkable optimization */
+  @media print {
+    body { background: white; }
+    .page { padding: 40px; }
+    .titlepage { min-height: auto; }
+    section { page-break-inside: avoid; }
+    h2 { page-break-after: avoid; }
+  }
+
+  @media (max-width: 700px) {
+    .page { padding: 40px 24px 60px; }
+    h1.title { font-size: 44px; }
+    .compare { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .phase { grid-template-columns: 50px 1fr; }
+    .phase-duration { grid-column: 2; text-align: left; padding-top: 8px; }
+    .risk-row { grid-template-columns: 1fr; }
+    .risk-level { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- TITLE PAGE -->
+  <div class="titlepage">
+    <div class="doc-meta">
+      <div class="label">
+        <span class="label-key">Document</span>
+        <span class="label-val">Feature Proposal</span>
+      </div>
+      <div class="label" style="text-align: right;">
+        <span class="label-key">Status</span>
+        <span class="label-val" style="color: var(--accent);">Draft · For Review</span>
+      </div>
+    </div>
+
+    <div class="title-block">
+      <div class="eyebrow">SynergySuite · Inventory Module</div>
+      <h1 class="title">Voice-Driven<br>Inventory <em>Counting</em></h1>
+      <p class="subtitle">Replace typing with speech in the moment of the count. A defensible, low-risk, high-utility extension of the existing inventory workflow that turns the system of record into a smarter listener.</p>
+    </div>
+
+    <div class="titlepage-footer">
+      <div class="footer-item">
+        <span class="key">Author</span>
+        <span class="val">Niall, CTO<br>SynergySuite</span>
+      </div>
+      <div class="footer-item" style="text-align: right;">
+        <span class="key">Date</span>
+        <span class="val">May 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-label">Contents</div>
+    <ol>
+      <li><a href="#summary">Executive Summary</a></li>
+      <li><a href="#problem">The Counting Problem</a></li>
+      <li><a href="#why-not-vision">Why Not Vision</a></li>
+      <li><a href="#solution">The Proposed Solution</a></li>
+      <li><a href="#experience">How It Works in Practice</a></li>
+      <li><a href="#architecture">Technical Architecture</a></li>
+      <li><a href="#phases">Implementation Phases</a></li>
+      <li><a href="#risks">Risks &amp; Mitigations</a></li>
+      <li><a href="#case">Business Case</a></li>
+      <li><a href="#decision">Decision Required</a></li>
+    </ol>
+  </div>
+
+  <!-- EXECUTIVE SUMMARY -->
+  <section id="summary">
+    <div class="section-number">01 · Executive Summary</div>
+    <h2>A faster, hands-free count using voice — without taking on third-party accuracy risk.</h2>
+
+    <p class="lead">SynergySuite users currently perform inventory counts by physically counting items and typing the values into the mobile app. This proposal recommends building a voice-driven count entry feature that lets users speak counts and SKU names while counting, with the app handling transcription, SKU mapping, and live anomaly detection against historical context.</p>
+
+    <p>The feature is proposed as the right answer to the recurring "can we add AI counting?" question, and a deliberate alternative to the vision-based approaches currently struggling in market — most notably the NomadGo deployment that Starbucks retired across 11,000+ stores in May 2026, nine months after rollout.</p>
+
+    <p>Voice fits the actual counting workflow, runs on hardware the user already has, and uses mature speech-to-text technology against a constrained vocabulary primed from the customer's own SKU catalogue. Most importantly, it preserves the integrity of SynergySuite as the system of record: the voice layer is an alternative input, not an alternative source of truth.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">~40%</div>
+        <div class="stat-label">Estimated reduction in count time per location</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">$0.02</div>
+        <div class="stat-label">Approximate AWS cost per completed count</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">12wk</div>
+        <div class="stat-label">To first customer pilot from project start</div>
+      </div>
+    </div>
+
+    <p><em>Numbers above are working estimates for sizing the conversation; refinement is part of Phase 1.</em></p>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem">
+    <div class="section-number">02 · The Counting Problem</div>
+    <h2>Counting is slow, cold, error-prone, and a workflow tax our customers feel every week.</h2>
+
+    <p>Inventory counts in restaurants happen on a weekly or monthly cadence, in environments designed for food storage rather than data entry. The current SynergySuite flow asks the user to physically count items and then tap each number into the mobile app, line by line, against a count sheet. The workflow has consistent pain points across our customer base:</p>
+
+    <ul>
+      <li><strong>Walk-ins are cold and cramped.</strong> Typing on a touchscreen with cold or gloved hands is slow and inaccurate. Many counters keep one hand on the shelf and one on the phone, which is also where dropped phones and re-keyed counts come from.</li>
+      <li><strong>Eyes leave the shelf to enter the number.</strong> Every line item involves a context switch between the physical count and the screen. This is the dominant source of position errors — counting item 14 and entering it against line 13.</li>
+      <li><strong>Counts are slow at the variance-checking stage.</strong> Operators want to spot anomalies before closing the count, but the current flow requires the user to scroll back through entered values manually.</li>
+      <li><strong>Two-person counts are common but unsupported.</strong> One person counts aloud, the other types. The verbal-to-typed handoff is a known source of error and a labour cost the system doesn't help with.</li>
+    </ul>
+
+    <p>This isn't a single dramatic problem. It's a continuous low-grade friction that scales linearly with location count and SKU count. For a multi-unit operator with 50 locations doing weekly counts of 200 SKUs, it adds up to a meaningful labour line and a quietly degraded food-cost dataset.</p>
+  </section>
+
+  <!-- WHY NOT VISION -->
+  <section id="why-not-vision">
+    <div class="section-number">03 · Why Not Vision</div>
+    <h2>The category has been tried at scale. It just failed at scale.</h2>
+
+    <p>The instinct to apply computer vision to inventory counting is understandable — investors ask about it regularly, and several vendors pitch it actively. The empirical record is poor:</p>
+
+    <div class="pullquote">
+      <p>"Starting today, Automated Counting will be retired. Beverage components and milk will now be counted the same way you count other inventory categories in your coffeehouse."</p>
+      <cite>— Starbucks internal newsletter, 19 May 2026</cite>
+    </div>
+
+    <p>Starbucks deployed NomadGo's vision counting platform across more than 11,000 North American stores between September 2025 and end of that month, retiring the system nine months later. Worker complaints about miscounts surfaced publicly in February 2026 — roughly four to five months after full deployment — and the corporate decision to retire followed three months after that. The failure mode reported is distribution shift: a model trained in controlled conditions degrading under the normal variation of working stores.</p>
+
+    <p>Starbucks is approximately the best-case restaurant environment: uniform SKUs across stores, controlled lighting, well-trained staff, effectively unlimited deployment budget. If the leading vendor in the category couldn't sustain accuracy there, the base-rate expectation for less controlled environments — including our customer base — is not better.</p>
+
+    <p>The deeper issue is architectural. Vision counting only adds value if it can write through to the system of record without confirmation. Anything less and the user is back to typing. But writing through requires accuracy levels current models don't reliably hit in restaurant environments, particularly for the inventory categories where it matters most: sealed cases (can't see inside), weight-based items, partial containers, and prepped sub-recipes.</p>
+
+    <h4>Implication</h4>
+    <p>Integrating a third-party vision tool deeply into SynergySuite would import the tool's accuracy problem as our data integrity problem. The Starbucks data point is a leading indicator of what happens to customer trust when those accuracy problems hit production. The risk profile is asymmetric: limited upside in the happy path, significant downside on platform trust if the accuracy doesn't hold.</p>
+  </section>
+
+  <!-- SOLUTION -->
+  <section id="solution">
+    <div class="section-number">04 · The Proposed Solution</div>
+    <h2>Voice fits the workflow, fits the environment, and fits our role as system of record.</h2>
+
+    <p>Voice-driven count entry replaces typing with speech during the count. The user holds the phone, walks the shelf, and speaks counts as they go — "twelve cases of tomatoes, half a bag of flour, eight cans of chickpeas." The app captures the speech, transcribes it, maps each utterance to a line item on the count sheet, and populates the value. The user only looks at the screen when the system flags something or when they want to confirm.</p>
+
+    <div class="compare">
+      <div class="compare-col against">
+        <div class="compare-label">Vision counting</div>
+        <h5>Replaces the human count itself</h5>
+        <p>Requires accuracy levels current CV models don't reliably reach in restaurant environments. Failure invalidates the system of record.</p>
+        <p>Open-ended object detection, depth estimation, SKU identification — all simultaneously, against environmental variability.</p>
+        <p>Hostile to walk-ins, weight-based items, sealed cases, partial containers, prep inventory.</p>
+      </div>
+      <div class="compare-col for">
+        <div class="compare-label">Voice counting</div>
+        <h5>Replaces the data-entry step only</h5>
+        <p>The human still performs the count. Voice removes the typing tax, not the verification step. Failure modes are recoverable on-screen.</p>
+        <p>Constrained vocabulary recognition against a known SKU list. A largely solved technical problem.</p>
+        <p>Works in cold, dim, dirty environments where vision struggles. Uses the phone the user already has.</p>
+      </div>
+    </div>
+
+    <h4>Strategic positioning</h4>
+    <p>Voice counting is something only the inventory system of record can build well. The value comes from tight integration with the count sheet, the SKU catalogue, the unit definitions, and historical variance data — none of which a standalone voice tool would have access to. This is defensible product surface area for SynergySuite in a way vision counting is not. It deepens the moat around the platform rather than creating dependency on a partner whose accuracy we don't control.</p>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="section-number">05 · How It Works in Practice</div>
+    <h2>Live capture during the count, structured review at the end.</h2>
+
+    <p>The user experience splits cleanly into two modes: a permissive live-capture mode optimised for speed, and a structured review mode optimised for catching the cases the live mode flagged.</p>
+
+    <h3>During the count — live capture</h3>
+    <p>The app records continuously using on-device voice activity detection. Each utterance is bounded automatically by natural pauses in speech. The user speaks counts in the order of the count sheet by default and the system advances through line items as it goes. Out-of-order counts are supported by naming the SKU before the number: "tomatoes, twelve cases."</p>
+
+    <p>The live mode interjects only when continuing would lose data. Three cases qualify:</p>
+
+    <ol>
+      <li>The transcript is unintelligible or the system couldn't map to any line item</li>
+      <li>The utterance is ambiguous between two SKUs in the catalogue ("did you mean whole milk or whole milk organic?")</li>
+      <li>The count is implausibly outside the historical range for that SKU at that location</li>
+    </ol>
+
+    <p>Interjections happen in the natural pauses between counted items, not over user speech. Visual interjection on screen is the default; audio response via Polly is reserved for cases where the user's eyes are on the shelf. The user can dismiss any interjection with a single word or by continuing to count — flags drop to the review screen if not addressed.</p>
+
+    <h3>End-of-location — structured review</h3>
+    <p>When the user finishes a storage location, the app surfaces a review screen showing: SKUs counted, SKUs skipped, low-confidence transcripts the system captured uncertainly, and variance outliers compared to recent counts. The user triages these on the screen they would otherwise have used for manual entry — same write path, same validation, same audit.</p>
+
+    <h3>End-of-count — manager review</h3>
+    <p>When all locations are complete, the closing user sees aggregate variance against par and historical averages, flagged by location and SKU. This is where catastrophic miscounts get caught before they affect food cost reporting.</p>
+
+    <div class="pullquote">
+      <p>The plausibility checking is the actual product, not the speech recognition. ASR is commodity; the domain reasoning is the moat.</p>
+      <cite>— Architecture note</cite>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <div class="section-number">06 · Technical Architecture</div>
+    <h2>Mature ASR, constrained reasoning, existing write path.</h2>
+
+    <p>The architecture is deliberately conservative. Every component is either an existing managed service we can adopt without operational investment, or a clean addition to our existing Spring Boot service topology. No new data plane, no new system of record, no new fundamental technology bets.</p>
+
+    <div class="arch">
+      <div class="arch-title">Capture &amp; Recognition Layer</div>
+      <div class="arch-flow">
+        <div class="arch-node">
+          <div class="service">Mobile (iOS/Android)</div>
+          <div class="role">On-device VAD</div>
+          <div class="desc">Utterance segmentation. Local buffering for offline resilience.</div>
+        </div>
+        <div class="arch-node">
+          <div class="service">API Gateway · WebSocket</div>
+          <div class="role">Streaming ingress</div>
+          <div class="desc">Persistent connection per count session. Authenticated against existing identity.</div>
+        </div>
+        <div class="arch-node">
+          <div class="service">Amazon Transcribe Streaming</div>
+          <div class="role">ASR pass</div>
+          <div class="desc">Custom vocabulary primed from customer SKU catalogue. Sub-second finalisation.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arch">
+      <div class="arch-title">Extraction &amp; Reasoning Layer</div>
+      <div class="arch-flow">
+        <div class="arch-node">
+          <div class="service">ECS · Spring Boot</div>
+          <div class="role">Voice orchestrator</div>
+          <div class="desc">New microservice. Holds warm Bedrock connections. Owns count session state.</div>
+        </div>
+        <div class="arch-node">
+          <div class="service">Amazon Bedrock · Claude Haiku</div>
+          <div class="role">Structured extraction</div>
+          <div class="desc">Maps transcript → line item update with confidence. Tool-use mode for structured JSON.</div>
+        </div>
+        <div class="arch-node">
+          <div class="service">Amazon Bedrock · Claude Sonnet</div>
+          <div class="role">Ambiguity resolution</div>
+          <div class="desc">Escalation path for low-confidence Haiku outputs. Used selectively.</div>
+        </div>
+        <div class="arch-node">
+          <div class="service">DynamoDB</div>
+          <div class="role">Session state</div>
+          <div class="desc">In-progress count, keyed by session ID. Concurrent multi-counter support.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arch">
+      <div class="arch-title">Write-through &amp; Audit Layer</div>
+      <div class="arch-flow">
+        <div class="arch-node">
+          <div class="service">Existing inventory service</div>
+          <div class="role">System of record</div>
+          <div class="desc">Voice layer commits via existing APIs. Same validation, same audit, same write path.</div>
+        </div>
+        <div class="arch-node">
+          <div class="service">Kinesis Firehose → S3</div>
+          <div class="role">Audit trail</div>
+          <div class="desc">Every utterance, transcript, decision, correction. SOC 2 traceability. Future fine-tuning corpus.</div>
+        </div>
+        <div class="arch-node">
+          <div class="service">Amazon Polly · Neural</div>
+          <div class="role">Voice interjection</div>
+          <div class="desc">Common phrases pre-cached on-device. Used selectively when eyes are on shelf.</div>
+        </div>
+        <div class="arch-node">
+          <div class="service">EventBridge</div>
+          <div class="role">Downstream triggers</div>
+          <div class="desc">Count complete → variance reports, analytics service, downstream notifications.</div>
+        </div>
+      </div>
+    </div>
+
+    <h4>Latency budget</h4>
+    <p>End of utterance → decision back to client: ~1.0–1.5s on the happy path. VAD closes ~500ms after silence, Transcribe finalises in 200–400ms, Bedrock Haiku responds in 300–600ms. Comfortably within the natural pause between counted items. Speculative processing on partial transcripts can compress this further if needed.</p>
+
+    <h4>Architectural choice to flag for review</h4>
+    <p>Amazon Transcribe vs. self-hosted Whisper. Transcribe is fully managed and gives us shorter time-to-pilot. Self-hosted Whisper on ECS (which we already operate) gives us better accuracy on accented speech, which matters given our customer mix. Recommend starting on Transcribe behind a clean interface, switching to Whisper if accent accuracy is the limiting factor in pilots. Migration cost is a few days of work.</p>
+  </section>
+
+  <!-- PHASES -->
+  <section id="phases">
+    <div class="section-number">07 · Implementation Phases</div>
+    <h2>Ship the unglamorous parts first. Add intelligence in measurable increments.</h2>
+
+    <div class="phase">
+      <div class="phase-num">1</div>
+      <div class="phase-body">
+        <h4>Happy path capture</h4>
+        <p>End-to-end voice → count sheet, in-order counting only. No plausibility checks, no interjection, no variance review. Goal: prove the capture loop works in a real walk-in and is faster than typing for the linear case.</p>
+      </div>
+      <div class="phase-duration">6–8 weeks</div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">2</div>
+      <div class="phase-body">
+        <h4>Out-of-order counts &amp; ambiguity resolution</h4>
+        <p>Named-SKU utterances, multi-SKU disambiguation, low-confidence flagging surfaced visually. First customer pilot at end of phase.</p>
+      </div>
+      <div class="phase-duration">4–6 weeks</div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">3</div>
+      <div class="phase-body">
+        <h4>Plausibility checks &amp; end-of-location review</h4>
+        <p>Historical variance integration. Live interjection on implausible counts. End-of-location structured review screen. End-of-count manager review with variance summary.</p>
+      </div>
+      <div class="phase-duration">4–6 weeks</div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">4</div>
+      <div class="phase-body">
+        <h4>Production hardening</h4>
+        <p>Offline buffering and replay. Accent-specific tuning across US/UK/Irish/EU customer base. Headset support. Hygiene-aware UX (no-touch confirmations). Telemetry and accuracy dashboards.</p>
+      </div>
+      <div class="phase-duration">6–8 weeks</div>
+    </div>
+  </section>
+
+  <!-- RISKS -->
+  <section id="risks">
+    <div class="section-number">08 · Risks &amp; Mitigations</div>
+    <h2>Known unknowns, sized honestly.</h2>
+
+    <div class="risk-table">
+      <div class="risk-row">
+        <h5 class="risk-head">Risk</h5>
+        <p class="risk-head">Mitigation</p>
+        <div class="risk-level risk-head">Level</div>
+      </div>
+
+      <div class="risk-row">
+        <div>
+          <h5>Accent accuracy across customer base</h5>
+          <p>SynergySuite serves US, UK, Irish, and increasingly diverse operators. ASR accuracy varies by accent and vendor claims are not always reliable for non-American English.</p>
+        </div>
+        <p>Test across actual customer demographics in Phase 1 spike. Custom vocabulary mitigates SKU-specific terms. Fall back to Whisper self-hosted if Transcribe accuracy is insufficient.</p>
+        <div class="risk-level high">High</div>
+      </div>
+
+      <div class="risk-row">
+        <div>
+          <h5>Background noise in active kitchens</h5>
+          <p>Counts usually happen before service but not always. VAD reliability degrades with fans, dish pits, music, conversations.</p>
+        </div>
+        <p>Two-week recording spike in real walk-ins before committing architecture. Headset support in Phase 4. Fallback to push-to-talk if always-listening fails.</p>
+        <div class="risk-level high">High</div>
+      </div>
+
+      <div class="risk-row">
+        <div>
+          <h5>Unit handling complexity</h5>
+          <p>"Case", "sleeve", "pack", "each" mean different things per SKU. User says "twelve" — twelve what?</p>
+        </div>
+        <p>Unit derived from SKU context, not utterance. Customer SKU catalogue carries default unit per item. Plausibility check catches unit mismatches.</p>
+        <div class="risk-level med">Medium</div>
+      </div>
+
+      <div class="risk-row">
+        <div>
+          <h5>Hygiene policy on handsets in food prep areas</h5>
+          <p>Some operators restrict phones in walk-ins or prep zones.</p>
+        </div>
+        <p>Headset support eliminates handset contact. Pre-pilot survey of customer policies. Existing manual workflow remains available as fallback.</p>
+        <div class="risk-level med">Medium</div>
+      </div>
+
+      <div class="risk-row">
+        <div>
+          <h5>Connectivity loss mid-count</h5>
+          <p>Walk-ins and dry stores are common dead zones for cellular and wifi.</p>
+        </div>
+        <p>On-device VAD and local buffering from day one. Replay on reconnect. Visible "syncing" state — never a hard failure.</p>
+        <div class="risk-level med">Medium</div>
+      </div>
+
+      <div class="risk-row">
+        <div>
+          <h5>SOC 2 implications of audio capture</h5>
+          <p>Voice recordings of staff during work. Retention, access, and data-residency questions.</p>
+        </div>
+        <p>Audio retained only as long as transcription requires. Configurable retention per customer. Transcripts treated as standard inventory event data under existing controls.</p>
+        <div class="risk-level low">Low</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUSINESS CASE -->
+  <section id="case">
+    <div class="section-number">09 · Business Case</div>
+    <h2>A defensible feature with low build cost, low operational cost, and high strategic value.</h2>
+
+    <h3>Customer value</h3>
+    <p>Faster counts reduce labour hours directly. More accurate counts improve food-cost data, which is the foundational input to the operator's COGS reporting. Variance detection at the close of count catches errors that would otherwise propagate into ordering and accounting exports — a class of error that currently surfaces only at month-end when it's expensive to unwind.</p>
+
+    <h3>Build cost</h3>
+    <p>Estimated 20–28 engineering weeks across the four phases. No new infrastructure investment. No third-party software licensing. Reuses the existing mobile app, the existing inventory service, the existing SKU catalogue, and the existing audit pipeline.</p>
+
+    <h3>Operational cost</h3>
+    <p>Pay-per-use AWS pricing. Pennies per count at scale (Transcribe Streaming, Bedrock Haiku, Polly are all consumption-priced). At reasonable customer volumes this is an immaterial line item compared to the per-seat revenue of the inventory module.</p>
+
+    <h3>Strategic positioning</h3>
+    <p>Voice counting is a defensible feature for the system of record specifically. A standalone voice tool cannot build the plausibility-checking, variance-detection, or SKU-disambiguation features that make this product useful — those require the data we hold. Competitors would have to either build a competing inventory platform or partner with us. This is the right shape for SynergySuite engineering investment.</p>
+
+    <h3>Investor narrative</h3>
+    <p>This is the right answer to "are you doing AI in inventory" without the risk profile of betting on vision counting. The Starbucks/NomadGo data point is recent enough that investors will recognise it. Positioning voice as the considered, evidence-led alternative — built on mature ASR, integrated with our domain data — is a stronger story than either declining the AI question or chasing the vision approach the market has just rejected.</p>
+  </section>
+
+  <!-- DECISION -->
+  <section id="decision">
+    <div class="decision">
+      <div class="eyebrow">10 · Decision Required</div>
+      <h3>Requested approvals to begin Phase 1.</h3>
+      <p>This proposal asks for the following decisions to unblock a Q3 2026 start:</p>
+      <ul>
+        <li><strong>Engineering allocation.</strong> Approximately 2 backend engineers and 1 mobile engineer for the duration of Phases 1–2 (~12 weeks combined). Funded from existing inventory module engineering capacity, not net new headcount.</li>
+        <li><strong>Customer pilot selection.</strong> Identify 2–3 customer chains for Phase 2 pilot, ideally spanning US, UK, and Irish operations to expose accent and environment variation early.</li>
+        <li><strong>Success criteria sign-off.</strong> Recommend: ≥30% reduction in median count time per location, ≥99% line-item accuracy after end-of-location review, ≥80% pilot user preference vs. manual entry. Failure on any criterion stops the rollout for re-design.</li>
+        <li><strong>Investor communication.</strong> CEO + CTO alignment on framing this as the considered alternative to vision counting, with the Starbucks/NomadGo evidence as the supporting context.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="divider">§ § §</div>
+
+  <div class="doc-footer">
+    <span>SynergySuite · Feature Proposal · Draft</span>
+    <span>v0.1 · May 2026</span>
+  </div>
+
+</div>
+
+</body>
+</html>
