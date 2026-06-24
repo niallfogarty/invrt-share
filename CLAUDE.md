@@ -26,8 +26,12 @@ one directly in a browser and it works with no server, build step, or sibling fi
   inline `<style>` driven by CSS custom properties in `:root`; fonts load from Google Fonts
   CDN, so this page needs network access to render with its intended typography.
 
-There is no shared layout, asset pipeline, or `index.html` landing page. Files are
-independent; adding one does not affect the others.
+`index.html` is a hand-authored landing page (warm cream / Fraunces serif aesthetic,
+matching `dashboard-overhaul-demo.html`) that links to each mock — it exists so the repo
+root URL is shareable without exposing percent-encoded filenames. When adding a new mock,
+add a matching card to `index.html` (use the percent-encoded path in the `href` if the
+filename has spaces or parens). Otherwise the mocks are independent; adding one does not
+affect the others, and there is no shared layout or asset pipeline.
 
 ## Workflow
 
